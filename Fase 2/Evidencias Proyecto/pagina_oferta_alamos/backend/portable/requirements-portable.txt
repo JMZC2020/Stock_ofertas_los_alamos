@@ -1,0 +1,4 @@
+# Dependencias para COMPILAR la versión portable (usar Python 3.11, igual que el Docker).
+-r ../requirements.txt
+bcrypt==4.0.1        # versión compatible con passlib 1.7.4 (los hashes de contraseñas siguen siendo válidos)
+pyinstaller==6.22.3

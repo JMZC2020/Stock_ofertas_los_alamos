@@ -4,38 +4,40 @@
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
 
-  /* Marca: verde menta #7FF1D2 (color pedido por el cliente) */
-  --color-brand-900: #0f2b26;
-  --color-brand-800: #0b5a47;
-  --color-brand-700: #0b6b55;
-  --color-brand-600: #0e8f72;
-  --color-brand-500: #12a582;
-  --color-brand-400: #5ee3be;
-  --color-brand-300: #7ff1d2;
-  --color-brand-200: #b5ebdd;
-  --color-brand-100: #d3ebe4;
-  --color-brand-50: #eaf8f3;
+@theme inline {
+ 
+  --color-brand-900: var(--text);
+  --color-brand-800: var(--accent-dark);
+  --color-brand-700: var(--accent-text);
+  --color-brand-600: var(--accent-hover);
+  --color-brand-500: var(--accent);
+  --color-brand-400: var(--accent-hover);
+  --color-brand-300: var(--accent);
+  --color-brand-200: var(--accent-soft);
+  --color-brand-100: var(--accent-soft);
+  --color-brand-50: var(--surface-3);
 
-  --color-alert-700: #c62828;
-  --color-alert-600: #d32f2f;
-  --color-alert-500: #e53935;
-  --color-alert-100: #fdecea;
+  --color-alert-700: var(--danger);
+  --color-alert-600: var(--danger);
+  --color-alert-500: var(--danger-solid);
+  --color-alert-100: var(--danger-bg);
 
-  --color-warn-500: #e67e22;
-  --color-warn-100: #fdf3e3;
+  --color-warn-500: var(--warn);
+  --color-warn-100: var(--warn-bg);
 
-  --color-success-600: #1a7a4a;
-  --color-success-500: #27ae60;
-  --color-success-100: #e8f8ef;
+  --color-success-600: var(--ok);
+  --color-success-500: var(--ok);
+  --color-success-100: var(--ok-bg);
 
-  --color-surface: #ffffff;
-  --color-surface-soft: #f1faf7;
-  --color-surface-muted: #e4f5f0;
-  --color-border: #d3ebe4;
-  --color-text-primary: #0f2b26;
-  --color-text-secondary: #3e5f57;
-  --color-text-muted: #5f7f77;
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-2);
+  --color-surface-muted: var(--surface-3);
+  --color-border: var(--border);
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--text-2);
+  --color-text-muted: var(--text-3);
 }
 
 *, *::before, *::after {
@@ -50,13 +52,13 @@ html, body, #root {
 
 body {
   font-family: var(--font-sans);
-  background: var(--color-surface-soft);
-  color: var(--color-text-primary);
+  background: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hide scrollbar default, show on hover */
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #b5d8ce; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #8fc4b6; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }

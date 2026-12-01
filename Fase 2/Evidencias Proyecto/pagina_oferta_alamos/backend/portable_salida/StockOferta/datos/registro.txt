@@ -1,0 +1,12 @@
+2026-11-25 23:34:37,557 INFO root: Sistema listo en http://localhost:8765
+Stock Oferta de los Álamos listo en http://localhost:8765
+2026-11-25 23:36:13,715 INFO root: Sistema listo en http://localhost:8765
+Stock Oferta de los Álamos listo en http://localhost:8765
+2026-11-26 14:46:27,012 INFO root: Sistema listo en http://localhost:8765
+Stock Oferta de los Álamos listo en http://localhost:8765
+2026-11-30 22:50:30,008 INFO root: Sistema listo en http://localhost:8765
+Stock Oferta de los Álamos listo en http://localhost:8765
+2026-12-01 15:48:22,928 INFO root: Sistema listo en http://localhost:8765
+Stock Oferta de los Álamos listo en http://localhost:8765
+2026-12-01 15:58:48,910 INFO root: Sistema listo en http://localhost:8765
+Stock Oferta de los Álamos listo en http://localhost:8765

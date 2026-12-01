@@ -25,9 +25,9 @@ function mapFromApi(a: any): Alerta {
 }
 
 const prioridadConfig = {
-  critica: { label: "Crítica", bg: "bg-[#fdecea]", border: "border-[#d32f2f]/40 border-l-4 border-l-[#c62828]", text: "text-[#c62828]", badge: "bg-[#c62828] text-white" },
-  alta: { label: "Alta", bg: "bg-[#fdecea]", border: "border-[#e53935]/30 border-l-4 border-l-[#e53935]", text: "text-[#d32f2f]", badge: "bg-[#e53935] text-white" },
-  media: { label: "Media", bg: "bg-[#fdf3e3]", border: "border-[#e67e22]/20", text: "text-[#e67e22]", badge: "bg-[#e67e22] text-white" },
+  critica: { label: "Crítica", bg: "bg-[#fdecea]", border: "border-(color:--danger)/40 border-l-4 border-l-(color:--danger)", text: "text-(color:--danger)", badge: "bg-(color:--danger-solid) text-white" },
+  alta: { label: "Alta", bg: "bg-[#fdecea]", border: "border-(color:--danger)/30 border-l-4 border-l-(color:--danger)", text: "text-(color:--danger)", badge: "bg-(color:--danger-solid) text-white" },
+  media: { label: "Media", bg: "bg-(color:--warn-bg)", border: "border-(color:--warn)/20", text: "text-(color:--warn)", badge: "bg-(color:--warn-solid) text-white" },
 };
 
 const tipoIcon = (tipo: string) => tipo === "stock_critico" ? (
@@ -49,11 +49,11 @@ function AlertaCard({ a }: { a: Alerta }) {
       <div className={`mt-0.5 ${cfg.text} shrink-0`}>{tipoIcon(a.tipo)}</div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap mb-0.5">
-          <p className="font-600 text-[#0F2B26] text-sm" style={{ fontWeight: 600 }}>{a.producto}</p>
+          <p className="font-600 text-(color:--text) text-sm" style={{ fontWeight: 600 }}>{a.producto}</p>
           <span className={`px-2 py-0.5 rounded-full text-[10px] font-700 ${cfg.badge}`} style={{ fontWeight: 700 }}>{cfg.label}</span>
         </div>
-        <p className="text-xs text-[#3E5F57]">{a.detalle}</p>
-        <p className="text-[11px] text-[#5F7F77] mt-1">{a.fecha}</p>
+        <p className="text-xs text-(color:--text-2)">{a.detalle}</p>
+        <p className="text-[11px] text-(color:--text-3) mt-1">{a.fecha}</p>
       </div>
     </div>
   );
@@ -112,14 +112,14 @@ export default function AlertasPage() {
   return (
     <div className="p-6 space-y-5">
       <div>
-        <h1 className="text-xl font-700 text-[#0F2B26]" style={{ fontWeight: 700 }}>Centro de Alertas</h1>
-        <p className="text-sm text-[#5F7F77] mt-0.5">
+        <h1 className="text-xl font-700 text-(color:--text)" style={{ fontWeight: 700 }}>Centro de Alertas</h1>
+        <p className="text-sm text-(color:--text-3) mt-0.5">
           {loading ? "Cargando..." : `${alertas.length} alertas activas requieren atención`}
         </p>
       </div>
 
       {error && (
-        <div className="bg-[#fde8e6] text-[#c0392b] text-sm rounded-xl p-4 border border-[#f5c6c2]">
+        <div className="bg-(color:--danger-bg) text-(color:--danger) text-sm rounded-xl p-4 border border-(color:--danger-border)">
           {error} — verifica que el backend esté corriendo en {API_BASE}.
         </div>
       )}
@@ -127,9 +127,9 @@ export default function AlertasPage() {
       {/* Summary row */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Stock crítico / bajo", count: stockCount, color: "text-white", bg: "bg-[#d32f2f] shadow-md", labelColor: "text-red-100", peligro: true },
-          { label: "Por vencer", count: vencimientoCount, color: "text-[#e67e22]", bg: "bg-[#fdf3e3]", labelColor: "text-[#3E5F57]", peligro: false },
-          { label: "Urgentes (crítica)", count: urgentesCount, color: "text-[#1a7a4a]", bg: "bg-[#e8f8ef]", labelColor: "text-[#3E5F57]", peligro: false },
+          { label: "Stock crítico / bajo", count: stockCount, color: "text-white", bg: "bg-(color:--danger-solid) shadow-md", labelColor: "text-red-100", peligro: true },
+          { label: "Por vencer", count: vencimientoCount, color: "text-(color:--warn)", bg: "bg-(color:--warn-bg)", labelColor: "text-(color:--text-2)", peligro: false },
+          { label: "Urgentes (crítica)", count: urgentesCount, color: "text-(color:--ok)", bg: "bg-(color:--ok-bg)", labelColor: "text-(color:--text-2)", peligro: false },
         ].map((s) => (
           <div key={s.label} className={`${s.bg} rounded-xl p-4 border border-transparent`}>
             <p className={`text-xs font-500 ${s.labelColor} uppercase tracking-wider mb-1 flex items-center gap-1.5`} style={{ fontWeight: 500 }}>
@@ -155,10 +155,10 @@ export default function AlertasPage() {
             <button
               key={f.value}
               onClick={() => setFiltro(f.value)}
-              className={`px-3.5 py-2 rounded-xl text-sm font-600 transition ${activo ? "bg-[#7FF1D2] text-[#0F2B26] shadow" : "bg-white text-[#3E5F57] border border-[#D3EBE4] hover:border-[#12A582]"}`}
+              className={`px-3.5 py-2 rounded-xl text-sm font-600 transition ${activo ? "bg-(color:--accent) text-(color:--on-accent) shadow" : "bg-(color:--surface) text-(color:--text-2) border border-(color:--border) hover:border-(color:--accent)"}`}
               style={{ fontWeight: 600 }}
             >
-              {f.label} <span className={activo ? "opacity-70" : "text-[#5F7F77]"}>({count})</span>
+              {f.label} <span className={activo ? "opacity-70" : "text-(color:--text-3)"}>({count})</span>
             </button>
           );
         })}
@@ -166,15 +166,15 @@ export default function AlertasPage() {
 
       {/* Alerts list */}
       <div className="space-y-3">
-        <h2 className="text-sm font-600 text-[#0F2B26] uppercase tracking-wider" style={{ fontWeight: 600 }}>Prioridad crítica y alta</h2>
+        <h2 className="text-sm font-600 text-(color:--text) uppercase tracking-wider" style={{ fontWeight: 600 }}>Prioridad crítica y alta</h2>
         {!loading && criticas.length === 0 && (
-          <p className="text-sm text-[#5F7F77] py-2">No hay alertas de prioridad crítica o alta por el momento.</p>
+          <p className="text-sm text-(color:--text-3) py-2">No hay alertas de prioridad crítica o alta por el momento.</p>
         )}
         {criticas.map((a) => <AlertaCard key={a.id} a={a} />)}
 
-        <h2 className="text-sm font-600 text-[#0F2B26] uppercase tracking-wider pt-2" style={{ fontWeight: 600 }}>Prioridad media</h2>
+        <h2 className="text-sm font-600 text-(color:--text) uppercase tracking-wider pt-2" style={{ fontWeight: 600 }}>Prioridad media</h2>
         {!loading && medias.length === 0 && (
-          <p className="text-sm text-[#5F7F77] py-2">No hay alertas de prioridad media por el momento.</p>
+          <p className="text-sm text-(color:--text-3) py-2">No hay alertas de prioridad media por el momento.</p>
         )}
         {medias.map((a) => <AlertaCard key={a.id} a={a} />)}
       </div>

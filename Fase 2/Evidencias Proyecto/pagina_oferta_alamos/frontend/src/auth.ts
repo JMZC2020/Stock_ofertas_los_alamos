@@ -1,15 +1,18 @@
 /**
- * Manejo de sesión.
+ * Manejo de sesión (CP-007).
  *
  * - Guarda el token JWT en localStorage.
  * - Envía "Authorization: Bearer <token>" automáticamente en TODAS las peticiones al backend,
  *   así las páginas (Productos, Ventas, etc.) siguen usando fetch() sin cambios.
  * - Si el backend responde 401 (token vencido o inválido), borra la sesión y avisa a la app
  *   para volver al login.
+ *
+ * Reconoce el backend tanto por "/api/..." (Docker/nginx y versión portable) como por
+ * "http://localhost:8000/..." (desarrollo directo).
  */
-const API_BASE = "/api";
 const TOKEN_KEY = "access_token";
 export const SESSION_EXPIRED_EVENT = "auth:expired";
+
 
 
 const RUTAS_PUBLICAS = ["/usuarios/login", "/usuarios/reset-password/"];
@@ -46,9 +49,22 @@ export function cerrarSesion(): void {
   clearToken();
 }
 
+/** Si la URL apunta al backend devuelve su ruta sin prefijo (ej. "/usuarios/login"); si no, null. */
+function rutaDelBackend(url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url, window.location.href);
+  } catch {
+    return null;
+  }
+  if (u.origin === window.location.origin && u.pathname.startsWith("/api/")) return u.pathname.slice(4);
+  if (u.origin === "http://localhost:8000") return u.pathname;
+  return null;
+}
+
 let instalado = false;
 
-
+/** Reemplaza window.fetch una sola vez para agregar el token y detectar sesión vencida. */
 export function instalarAuthFetch(): void {
   if (instalado) return;
   instalado = true;
@@ -56,13 +72,14 @@ export function instalarAuthFetch(): void {
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    const esDelBackend = url.startsWith(API_BASE);
-    const esPublica = RUTAS_PUBLICAS.some((r) => url.startsWith(`${API_BASE}${r}`));
+    const ruta = rutaDelBackend(url);
+    const esDelBackend = ruta !== null;
+    const esPublica = esDelBackend && RUTAS_PUBLICAS.some((r) => ruta!.startsWith(r));
 
     if (esDelBackend && !esPublica) {
       const token = getToken();
       if (token) {
-        const headers = new Headers(init?.headers);
+        const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
         headers.set("Authorization", `Bearer ${token}`);
         init = { ...init, headers };
       }

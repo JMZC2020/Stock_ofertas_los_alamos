@@ -1,0 +1,26 @@
+STOCK OFERTA DE LOS ÁLAMOS
+==========================
+
+CÓMO ABRIRLO
+  Doble clic en  StockOferta.exe  (o en el acceso directo del Escritorio).
+  Se abre el navegador con el sistema. No necesita internet.
+  Si el navegador no se abre, usa el botón "Abrir en el navegador" de la ventanita
+  o escribe  http://localhost:8765  en el navegador.
+
+CÓMO CERRARLO
+  Presiona "Cerrar programa" en la ventanita.
+
+DÓNDE ESTÁN TUS DATOS
+  En la carpeta  datos  (archivo stock.db). NO la borres.
+  Para hacer un respaldo, copia el archivo stock.db a un pendrive.
+
+ACTUALIZAR A UNA VERSIÓN NUEVA
+  1. Copia stock.db como respaldo.
+  2. Reemplaza todo EXCEPTO la carpeta  datos.
+
+SI WINDOWS MUESTRA "WINDOWS PROTEGIÓ TU PC"
+  Presiona "Más información" y luego "Ejecutar de todos modos". Aparece porque el programa
+  no tiene firma digital; es normal en programas hechos a medida.
+
+SI ALGO FALLA
+  Revisa el archivo  datos\registro.txt  (ahí queda el detalle del error).

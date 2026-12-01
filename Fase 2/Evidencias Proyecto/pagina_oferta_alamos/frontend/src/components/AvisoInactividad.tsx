@@ -75,25 +75,25 @@ export default function AvisoInactividad({ activo, minutosInactividad = 15, segu
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[100] p-4" role="alertdialog" aria-modal="true" aria-labelledby="titulo-inactividad">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#D3EBE4] w-full max-w-sm p-6 text-center">
-        <div className="w-12 h-12 rounded-full bg-[#7FF1D2] text-[#0F2B26] flex items-center justify-center mx-auto mb-4">
+      <div className="bg-(color:--surface) rounded-2xl shadow-2xl border border-(color:--border) w-full max-w-sm p-6 text-center">
+        <div className="w-12 h-12 rounded-full bg-(color:--accent) text-(color:--on-accent) flex items-center justify-center mx-auto mb-4">
           <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h2 id="titulo-inactividad" className="text-[#0F2B26] mb-1" style={{ fontWeight: 700 }}>¿Sigues ahí?</h2>
-        <p className="text-sm text-[#3E5F57] mb-4">
+        <h2 id="titulo-inactividad" className="text-(color:--text) mb-1" style={{ fontWeight: 700 }}>¿Sigues ahí?</h2>
+        <p className="text-sm text-(color:--text-2) mb-4">
           Por seguridad, cerraremos tu sesión por inactividad en
         </p>
-        <p className="text-4xl text-[#0F2B26] mb-5" style={{ fontWeight: 800, fontFamily: "'JetBrains Mono', monospace" }} aria-live="polite">
+        <p className="text-4xl text-(color:--text) mb-5" style={{ fontWeight: 800, fontFamily: "'JetBrains Mono', monospace" }} aria-live="polite">
           {mm}:{ss}
         </p>
         <div className="flex gap-3">
-          <button onClick={() => alExpirar.current()} className="flex-1 py-3 rounded-xl bg-white text-[#3E5F57] border border-[#D3EBE4] text-sm hover:border-[#12A582] transition" style={{ fontWeight: 600 }}>
+          <button onClick={() => alExpirar.current()} className="flex-1 py-3 rounded-xl bg-(color:--surface) text-(color:--text-2) border border-(color:--border) text-sm hover:border-(color:--accent) transition" style={{ fontWeight: 600 }}>
             Cerrar sesión
           </button>
-          <button onClick={reiniciar} autoFocus className="flex-1 py-3 rounded-xl bg-[#7FF1D2] hover:bg-[#5EE3BE] text-[#0F2B26] text-sm transition" style={{ fontWeight: 700 }}>
+          <button onClick={reiniciar} autoFocus className="flex-1 py-3 rounded-xl bg-(color:--accent) hover:bg-(color:--accent-hover) text-(color:--on-accent) text-sm transition" style={{ fontWeight: 700 }}>
             Seguir en el sistema
           </button>
         </div>
