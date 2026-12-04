@@ -13,8 +13,7 @@ interface Props {
   onLogout: () => void;
 }
 
-/** Primer nombre y primer apellido. Con 4 o más palabras ("Margarita Graciela Leon Mallea") el
- *  primer apellido es la tercera; con 2 o 3 palabras se toma la segunda. */
+
 function nombreYApellido(nombre: string): [string, string] {
   const partes = nombre.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return ["", ""];
@@ -22,7 +21,7 @@ function nombreYApellido(nombre: string): [string, string] {
   return [partes[0], apellido];
 }
 
-/** "Margarita Graciela Leon Mallea" -> "ML" */
+
 function iniciales(nombre: string, email: string): string {
   const [n, a] = nombreYApellido(nombre);
   if (n && a) return (n[0] + a[0]).toUpperCase();
@@ -30,13 +29,13 @@ function iniciales(nombre: string, email: string): string {
   return (email[0] ?? "?").toUpperCase();
 }
 
-/** "Margarita Graciela Leon Mallea" -> "Margarita L." */
+
 function nombreCorto(nombre: string): string {
   const [n, a] = nombreYApellido(nombre);
   return a ? `${n} ${a[0].toUpperCase()}.` : n;
 }
 
-/** Recorta la imagen al centro (cuadrada), la reduce a 256x256 y la devuelve como JPEG (~20-40 KB). */
+
 function procesarImagen(archivo: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(archivo);
@@ -204,10 +203,10 @@ export default function UserMenu({ onLogout }: Props) {
               </div>
             </div>
             <button onClick={abrirEdicion} disabled={!perfil} className="w-full text-left px-4 py-3 text-sm text-(color:--text-2) hover:bg-(color:--surface-2) disabled:opacity-50">
-              Editar perfil
+              <i className="bx bx-edit text-lg align-middle mr-2" aria-hidden="true" />Editar perfil
             </button>
             <button onClick={() => { setMenu(false); onLogout(); }} className="w-full text-left px-4 py-3 text-sm text-(color:--danger) hover:bg-(color:--danger-bg) border-t border-(color:--surface-3)">
-              Cerrar sesión
+              <i className="bx bx-log-out text-lg align-middle mr-2" aria-hidden="true" />Cerrar sesión
             </button>
           </div>
         )}
@@ -219,7 +218,7 @@ export default function UserMenu({ onLogout }: Props) {
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-(color:--text)" style={{ fontWeight: 700 }}>Editar perfil</h2>
               <button onClick={() => setEditando(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-(color:--text-3) hover:bg-(color:--surface-3) transition" aria-label="Cerrar">
-                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" /></svg>
+                <i className="bx bx-x text-2xl" aria-hidden="true" />
               </button>
             </div>
 
@@ -229,12 +228,12 @@ export default function UserMenu({ onLogout }: Props) {
               <Avatar perfil={vistaPrevia} tam="w-16 h-16 text-xl" />
               <div className="flex flex-col gap-2">
                 <label className="px-3 py-2 rounded-lg text-xs border border-(color:--border) text-(color:--text-2) hover:border-(color:--accent) cursor-pointer text-center" style={{ fontWeight: 600 }}>
-                  Subir foto
+                  <i className="bx bx-camera text-base align-middle mr-1.5" aria-hidden="true" />Subir foto
                   <input type="file" accept="image/jpeg,image/png,image/webp" onChange={elegirArchivo} className="hidden" />
                 </label>
                 {foto && (
                   <button onClick={() => { setFoto(null); setFotoCambio(true); }} className="text-xs text-(color:--danger) hover:underline" style={{ fontWeight: 600 }}>
-                    Quitar foto
+                    <i className="bx bx-trash text-sm align-middle mr-1" aria-hidden="true" />Quitar foto
                   </button>
                 )}
               </div>

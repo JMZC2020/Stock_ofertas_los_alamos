@@ -3,17 +3,22 @@ import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import DashboardLayout from "./pages/DashboardLayout";
 import AvisoInactividad from "./components/AvisoInactividad";
+import "boxicons/css/boxicons.min.css";
 import "./theme.css";
 import { iniciarTema } from "./theme";
 import { SESSION_EXPIRED_EVENT, cerrarSesion, haySesionValida, instalarAuthFetch } from "./auth";
 
 type Screen = "login" | "reset-password" | "app";
 
+
 const MINUTOS_INACTIVIDAD = 15;
+
 
 iniciarTema();
 
+
 instalarAuthFetch();
+
 
 function leerTokenDeReset(): string | null {
   const params = new URLSearchParams(window.location.search);
@@ -25,13 +30,16 @@ function leerTokenDeReset(): string | null {
 }
 
 export default function App() {
+  
   const [resetToken] = useState<string | null>(leerTokenDeReset);
   const [screen, setScreen] = useState<Screen>(() => {
     if (resetToken) return "reset-password";
+   
     return haySesionValida() ? "app" : "login";
   });
   const [avisoSesion, setAvisoSesion] = useState<string | null>(null);
 
+  
   useEffect(() => {
     const alExpirar = () => {
       setAvisoSesion("Tu sesión expiró. Inicia sesión nuevamente.");
@@ -57,7 +65,7 @@ export default function App() {
     return (
       <>
         {avisoSesion && (
-          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 text-sm text-(color:--danger) bg-(color:--danger-bg) border border-(color:--danger-border) rounded-lg px-4 py-2.5 shadow">
+          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 text-sm text-[#c0392b] bg-[#fde8e6] border border-[#f5c6c2] rounded-lg px-4 py-2.5 shadow">
             {avisoSesion}
           </div>
         )}

@@ -12,16 +12,16 @@ interface Alerta {
 }
 
 interface Props {
-  /** Cambia cuando el usuario navega: se vuelve a consultar para no mostrar datos viejos. */
+  
   refreshKey?: string;
   onVerTodas: () => void;
 }
 
 const ORDEN = { critica: 0, alta: 1, media: 2 } as const;
 const ESTILO = {
-  critica: { punto: "bg-(color:--danger-solid)", etiqueta: "Crítica", texto: "text-(color:--danger)" },
-  alta: { punto: "bg-(color:--danger-solid)", etiqueta: "Alta", texto: "text-(color:--danger)" },
-  media: { punto: "bg-[#f1c40f]", etiqueta: "Media", texto: "text-[#8a6d00]" },
+  critica: { icono: "bxs-error-circle", color: "text-(color:--danger)", etiqueta: "Crítica", texto: "text-(color:--danger)" },
+  alta: { icono: "bxs-error", color: "text-(color:--danger)", etiqueta: "Alta", texto: "text-(color:--danger)" },
+  media: { icono: "bxs-info-circle", color: "text-(color:--warn)", etiqueta: "Media", texto: "text-(color:--warn)" },
 } as const;
 
 export default function NotificationBell({ refreshKey, onVerTodas }: Props) {
@@ -78,10 +78,7 @@ export default function NotificationBell({ refreshKey, onVerTodas }: Props) {
         aria-label={total > 0 ? `Notificaciones: ${total} alertas pendientes` : "Notificaciones"}
         aria-expanded={abierto}
       >
-        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
+        <i className="bx bxs-bell bx-tada-hover text-xl" aria-hidden="true" />
         {total > 0 && (
           <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-(color:--danger-solid) text-white text-[9px] flex items-center justify-center" style={{ fontWeight: 700 }}>
             {total > 9 ? "9+" : total}
@@ -111,7 +108,7 @@ export default function NotificationBell({ refreshKey, onVerTodas }: Props) {
               }}
               className="w-full text-left flex items-start gap-3 px-4 py-3 hover:bg-(color:--surface-2) border-b border-(color:--surface-3) last:border-0"
             >
-              <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${ESTILO[a.prioridad].punto}`} />
+              <i className={`bx ${ESTILO[a.prioridad].icono} ${ESTILO[a.prioridad].color} text-lg shrink-0 mt-px`} aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block text-xs text-(color:--text) truncate" style={{ fontWeight: 600 }}>{a.producto}</span>
                 <span className="block text-xs text-(color:--text-2)">{a.detalle}</span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, memo } from "react";
 
 const API_BASE = "/api";
 
@@ -53,7 +53,26 @@ const PERIODOS = [
   { dias: 0, label: "Todo el historial" },
 ];
 
+const LOTE = 25; 
+
 const pesos = (n: number) => `$${Math.round(n).toLocaleString("es-CL")}`;
+
+const FilaProducto = memo(function FilaProducto({ p }: { p: ProductoABC }) {
+  return (
+    <tr className="hover:bg-(color:--surface-2)">
+      <td className="px-4 py-3 text-xs text-(color:--text-3)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.posicion}</td>
+      <td className="px-4 py-3 text-(color:--text)" style={{ fontWeight: 500 }}>{p.nombre}</td>
+      <td className="px-4 py-3 text-(color:--text-2)">{p.categoria}</td>
+      <td className="px-4 py-3 text-(color:--text-2)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.unidades}</td>
+      <td className="px-4 py-3 text-(color:--text)" style={{ fontWeight: 600, fontFamily: "'JetBrains Mono', monospace" }}>{pesos(p.ingresos)}</td>
+      <td className="px-4 py-3 text-(color:--text-2)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.porcentaje}%</td>
+      <td className="px-4 py-3 text-(color:--text-2)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.porcentaje_acumulado}%</td>
+      <td className="px-4 py-3">
+        <span className={`inline-flex w-7 h-7 rounded-lg items-center justify-center text-xs ${ESTILO[p.clase].badge}`} style={{ fontWeight: 700 }}>{p.clase}</span>
+      </td>
+    </tr>
+  );
+});
 
 export default function ClasificacionPage() {
   const [datos, setDatos] = useState<Clasificacion | null>(null);
@@ -67,6 +86,7 @@ export default function ClasificacionPage() {
   const [dias, setDias] = useState(90);
   const [filtroClase, setFiltroClase] = useState<"todas" | Clase>("todas");
   const [errorForm, setErrorForm] = useState<string | null>(null);
+  const [limite, setLimite] = useState(LOTE);
 
   const cargar = async (a: string, b: string, d: number) => {
     setLoading(true);
@@ -78,6 +98,7 @@ export default function ClasificacionPage() {
         throw new Error(typeof detalle?.detail === "string" ? detalle.detail : `Error ${res.status} al cargar la clasificación`);
       }
       setDatos(await res.json());
+      setLimite(LOTE);
     } catch (err: any) {
       setError(err.message ?? "No se pudo conectar con el servidor");
     } finally {
@@ -116,8 +137,11 @@ export default function ClasificacionPage() {
   };
 
   const productos = datos?.productos ?? [];
-  const visibles = filtroClase === "todas" ? productos : productos.filter((p) => p.clase === filtroClase);
-  const sinVentas = productos.filter((p) => p.ingresos === 0).length;
+  const visibles = useMemo(
+    () => (filtroClase === "todas" ? productos : productos.filter((p) => p.clase === filtroClase)),
+    [productos, filtroClase]
+  );
+  const sinVentas = useMemo(() => productos.filter((p) => p.ingresos === 0).length, [productos]);
   const sinDatos = !loading && datos !== null && datos.total_ingresos === 0;
 
   return (
@@ -180,7 +204,7 @@ export default function ClasificacionPage() {
       )}
 
       {sinDatos && (
-        <div className="bg-(color:--warn-bg) text-[#8a5a14] text-sm rounded-xl p-4 border border-[#f3dcb3]">
+        <div className="bg-(color:--warn-bg) text-(color:--warn) text-sm rounded-xl p-4 border border-(color:--warn-border)">
           No hay ventas en el período elegido, así que todos los productos quedan en clase C. Prueba con un período más largo o importa ventas.
         </div>
       )}
@@ -198,7 +222,7 @@ export default function ClasificacionPage() {
           {/* Resumen por clase */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {datos.resumen.map((r) => (
-              <button key={r.clase} onClick={() => setFiltroClase(filtroClase === r.clase ? "todas" : r.clase)}
+              <button key={r.clase} onClick={() => { setFiltroClase(filtroClase === r.clase ? "todas" : r.clase); setLimite(LOTE); }}
                 className={`text-left bg-(color:--surface) rounded-xl p-4 border shadow-sm transition ${filtroClase === r.clase ? "border-(color:--accent) ring-1 ring-(color:--accent)" : "border-(color:--border) hover:border-(color:--accent)"}`}>
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm ${ESTILO[r.clase].badge}`} style={{ fontWeight: 700 }}>{r.clase}</span>
@@ -270,23 +294,21 @@ export default function ClasificacionPage() {
                   {visibles.length === 0 && (
                     <tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-(color:--text-3)">No hay productos para mostrar.</td></tr>
                   )}
-                  {visibles.map((p) => (
-                    <tr key={p.producto_id} className="hover:bg-(color:--surface-2) transition-colors">
-                      <td className="px-4 py-3 text-xs text-(color:--text-3)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.posicion}</td>
-                      <td className="px-4 py-3 text-(color:--text)" style={{ fontWeight: 500 }}>{p.nombre}</td>
-                      <td className="px-4 py-3 text-(color:--text-2)">{p.categoria}</td>
-                      <td className="px-4 py-3 text-(color:--text-2)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.unidades}</td>
-                      <td className="px-4 py-3 text-(color:--text)" style={{ fontWeight: 600, fontFamily: "'JetBrains Mono', monospace" }}>{pesos(p.ingresos)}</td>
-                      <td className="px-4 py-3 text-(color:--text-2)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.porcentaje}%</td>
-                      <td className="px-4 py-3 text-(color:--text-2)" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.porcentaje_acumulado}%</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex w-7 h-7 rounded-lg items-center justify-center text-xs ${ESTILO[p.clase].badge}`} style={{ fontWeight: 700 }}>{p.clase}</span>
-                      </td>
-                    </tr>
-                  ))}
+                  {visibles.slice(0, limite).map((p) => <FilaProducto key={p.producto_id} p={p} />)}
                 </tbody>
               </table>
             </div>
+            {visibles.length > limite && (
+              <div className="px-5 py-3 border-t border-(color:--surface-3) flex items-center justify-center">
+                <button
+                  onClick={() => setLimite((n) => n + LOTE)}
+                  className="px-4 py-2 rounded-lg text-sm text-(color:--accent-text) bg-(color:--surface-2) border border-(color:--border) hover:border-(color:--accent)"
+                  style={{ fontWeight: 600 }}
+                >
+                  Mostrar {Math.min(LOTE, visibles.length - limite)} más ({visibles.length - limite} restantes)
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}

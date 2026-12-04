@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, PieChart, Pie, Cell,
+  AreaChart, Area, PieChart, Pie, Cell,
 } from "recharts";
 
 const API_BASE = "/api";
@@ -26,10 +26,12 @@ interface DashboardData {
 type KpiCard = {
   label: string; value: string; sub: string;
   color: string; textColor: string; subColor: string;
-  alert?: boolean; warn?: boolean;
+  alert?: boolean; warn?: boolean; accent?: boolean; icon: string;
 };
 
 const COLORES_PAGO = ["var(--accent-dark)", "var(--accent)", "var(--accent-hover)", "var(--accent-soft)", "#d9731a"];
+
+const TOOLTIP_STYLE = { borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: 12 };
 
 const clp = (v: number) => `$${Math.round(v).toLocaleString("es-CL")}`;
 const clpCorto = (v: number) =>
@@ -52,12 +54,14 @@ const EmptyState = ({ text }: { text: string }) => (
 function construirKpis(k: DashboardData["kpis"]): KpiCard[] {
   return [
     {
+      icon: "bxs-package",
       label: "Productos activos",
       value: num(k.productos_activos),
       sub: "En el catálogo",
       color: "bg-(color:--surface)", textColor: "text-(color:--text)", subColor: "text-(color:--text-3)",
     },
     {
+      icon: "bxs-error-circle",
       label: "Stock crítico",
       value: num(k.stock_critico),
       sub: k.stock_critico > 0 ? `${num(k.sin_stock)} sin stock` : "Todo en orden",
@@ -67,6 +71,7 @@ function construirKpis(k: DashboardData["kpis"]): KpiCard[] {
       alert: k.stock_critico > 0,
     },
     {
+      icon: "bxs-calendar-exclamation",
       label: "Por vencer",
       value: num(k.por_vencer),
       sub: k.por_vencer > 0 ? `${num(k.vencidos)} ${k.vencidos === 1 ? "ya vencido" : "ya vencidos"}` : "Sin vencimientos cercanos",
@@ -76,10 +81,11 @@ function construirKpis(k: DashboardData["kpis"]): KpiCard[] {
       warn: k.por_vencer > 0,
     },
     {
+      icon: "bxs-wallet",
       label: "Ventas del mes",
       value: clp(k.ventas_mes_total),
       sub: `${num(k.ventas_mes_unidades)} unidades vendidas`,
-      color: "bg-(color:--accent)", textColor: "text-(color:--text)", subColor: "text-(color:--text-2)",
+      color: "bg-(color:--accent)", textColor: "text-(color:--on-accent)", subColor: "text-(color:--on-accent)/80", accent: true,
     },
   ];
 }
@@ -125,14 +131,15 @@ export default function DashboardPage() {
         <button
           onClick={cargar}
           disabled={loading}
-          className="px-3 py-1.5 text-xs rounded-lg border border-(color:--border) text-(color:--text-2) bg-(color:--surface) hover:bg-(color:--surface-2) disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-(color:--border) text-(color:--text-2) bg-(color:--surface) hover:bg-(color:--surface-2) disabled:opacity-50"
         >
+          <i className={`bx bx-refresh text-base ${loading ? "bx-spin" : ""}`} aria-hidden="true"></i>
           {loading ? "Actualizando…" : "Actualizar"}
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm px-4 py-3">{error}</div>
+        <div className="rounded-xl border border-(color:--danger-border) bg-(color:--danger-bg) text-(color:--danger) text-sm px-4 py-3">{error}</div>
       )}
 
       {/* KPIs */}
@@ -145,9 +152,10 @@ export default function DashboardPage() {
         {kpiCards.map((k) => (
           <div key={k.label} className={`rounded-xl p-5 shadow-sm border border-(color:--border) ${k.color}`}>
             <p
-              className={`text-xs font-500 uppercase tracking-wider mb-2 ${k.alert ? "text-red-200" : k.warn ? "text-orange-200" : k.color === "bg-(color:--surface)" ? "text-(color:--text-3)" : "text-(color:--text-2)"}`}
+              className={`text-xs font-500 uppercase tracking-wider mb-2 flex items-center gap-1.5 ${k.accent ? "text-(color:--on-accent)/80" : k.alert ? "text-red-200" : k.warn ? "text-orange-200" : k.color === "bg-(color:--surface)" ? "text-(color:--text-3)" : "text-(color:--text-2)"}`}
               style={{ fontWeight: 500 }}
             >
+              <i className={`bx ${k.icon} text-base`} aria-hidden="true"></i>
               {k.label}
             </p>
             <p
@@ -169,11 +177,11 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-sm font-600 text-(color:--text)" style={{ fontWeight: 600 }}>Tendencia de ventas diarias</h2>
-                  <p className="text-xs text-(color:--text-3)">Últimos 30 días</p>
+                  <p className="text-xs text-(color:--accent-text)">Últimos 30 días</p>
                 </div>
                 {variacion !== null && (
                   <span
-                    className={`text-xs px-2.5 py-1 rounded-full font-600 ${variacion >= 0 ? "bg-(color:--ok-bg) text-(color:--ok)" : "bg-[#fdecea] text-[#b3261e]"}`}
+                    className={`text-xs px-2.5 py-1 rounded-full font-600 ${variacion >= 0 ? "bg-(color:--ok-bg) text-(color:--ok)" : "bg-(color:--danger-bg) text-(color:--danger)"}`}
                     style={{ fontWeight: 600 }}
                     title="Últimos 7 días vs. los 7 días anteriores"
                   >
@@ -185,20 +193,33 @@ export default function DashboardPage() {
                 <div style={{ height: 220 }}><EmptyState text="Sin ventas registradas en los últimos 30 días." /></div>
               ) : (
                 <ResponsiveContainer width="100%" height={220}>
-                  <LineChart data={data.ventas_diarias} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-3)" vertical={false} />
+                  <AreaChart data={data.ventas_diarias} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                    <defs>
+                      <linearGradient id="gradVentas" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--cyan)" stopOpacity={0.32} />
+                        <stop offset="35%" stopColor="var(--cyan)" stopOpacity={0.1} />
+                        <stop offset="100%" stopColor="var(--cyan)" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke="var(--text-3)" strokeOpacity={0.15} vertical={false} />
                     <XAxis
                       dataKey="fecha" tickFormatter={fechaCorta} interval={4}
                       tick={{ fontSize: 11, fill: "var(--text-3)" }} axisLine={false} tickLine={false}
                     />
                     <YAxis tickFormatter={clpCorto} tick={{ fontSize: 11, fill: "var(--text-3)" }} axisLine={false} tickLine={false} width={48} />
                     <Tooltip
+                      cursor={{ stroke: "var(--cyan)", strokeOpacity: 0.4, strokeDasharray: "3 3" }}
                       labelFormatter={(l) => fechaCorta(String(l))}
                       formatter={(v) => [clp(Number(v)), "Ventas"]}
-                      contentStyle={{ borderRadius: 8, border: "1px solid #D3EBE4", fontSize: 12 }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
-                    <Line type="monotone" dataKey="total" stroke="var(--accent)" strokeWidth={2.5} dot={{ r: 3, fill: "var(--accent)", strokeWidth: 0 }} activeDot={{ r: 6, fill: "var(--accent-dark)" }} />
-                  </LineChart>
+                    <Area
+                      type="monotone" dataKey="total" stroke="var(--cyan)" strokeWidth={2}
+                      fill="url(#gradVentas)" animationDuration={520} animationEasing="ease-in-out"
+                      dot={{ r: 3, fill: "var(--cyan)", stroke: "var(--surface)", strokeWidth: 1.5 }}
+                      activeDot={{ r: 6, fill: "var(--cyan)", stroke: "var(--surface)", strokeWidth: 2 }}
+                    />
+                  </AreaChart>
                 </ResponsiveContainer>
               )}
             </div>
@@ -216,7 +237,7 @@ export default function DashboardPage() {
                         <Cell key={i} fill={COLORES_PAGO[i % COLORES_PAGO.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(v) => [clp(Number(v)), ""]} contentStyle={{ borderRadius: 8, border: "1px solid #D3EBE4", fontSize: 12 }} />
+                    <Tooltip formatter={(v) => [clp(Number(v)), ""]} contentStyle={TOOLTIP_STYLE} />
                   </PieChart>
                 </ResponsiveContainer>
               )}
@@ -254,7 +275,7 @@ export default function DashboardPage() {
                   />
                   <Tooltip
                     formatter={(v, _n, item: any) => [`${num(Number(v))} unidades · ${clp(item.payload.total)}`, ""]}
-                    contentStyle={{ borderRadius: 8, border: "1px solid #D3EBE4", fontSize: 12 }}
+                    contentStyle={TOOLTIP_STYLE}
                   />
                   <Bar dataKey="unidades" fill="var(--accent)" radius={[0, 4, 4, 0]} barSize={14} />
                 </BarChart>

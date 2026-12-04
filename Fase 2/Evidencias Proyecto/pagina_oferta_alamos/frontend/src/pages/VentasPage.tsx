@@ -37,8 +37,31 @@ function mapFromApi(v: any): Venta {
 
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
+
+interface ResumenVentas {
+  total_ventas: number;
+  hoy: { total: number; cantidad: number };
+  semana: { fecha: string; total: number; cantidad: number }[];
+  semana_total: number;
+  semana_cantidad: number;
+  ticket_promedio: number;
+}
+
+const ULTIMAS = 15; 
+
+
+const hoyLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const diaDeSemana = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return DIAS[new Date(y, m - 1, d).getDay()];
+};
+
 export default function VentasPage() {
   const [ventas, setVentas] = useState<Venta[]>([]);
+  const [resumen, setResumen] = useState<ResumenVentas | null>(null);
   const [productos, setProductos] = useState<ProductoOpcion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,10 +77,16 @@ export default function VentasPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/ventas/?solo_vigentes=false`);
-      if (!res.ok) throw new Error(`Error ${res.status} al cargar ventas`);
-      const data = await res.json();
+     
+      const [resVentas, resResumen] = await Promise.all([
+        fetch(`${API_BASE}/ventas/?solo_vigentes=false&limite=${ULTIMAS}`),
+        fetch(`${API_BASE}/ventas/resumen?hoy=${hoyLocal()}`),
+      ]);
+      if (!resVentas.ok) throw new Error(`Error ${resVentas.status} al cargar ventas`);
+      if (!resResumen.ok) throw new Error(`Error ${resResumen.status} al cargar el resumen de ventas`);
+      const data = await resVentas.json();
       setVentas(data.map(mapFromApi));
+      setResumen(await resResumen.json());
     } catch (err: any) {
       setError(err.message ?? "No se pudo conectar con el servidor");
     } finally {
@@ -87,34 +116,15 @@ export default function VentasPage() {
     cargarProductos();
   }, []);
 
-  const vigentes = ventas.filter((v) => !v.anulada);
+  const totalHoy = resumen?.hoy.total ?? 0;
+  const ventasHoyCount = resumen?.hoy.cantidad ?? 0;
+  const weekData = (resumen?.semana ?? []).map((d) => ({ day: diaDeSemana(d.fecha), total: d.total }));
+  const totalSemana = resumen?.semana_total ?? 0;
+  const ventasSemanaCount = resumen?.semana_cantidad ?? 0;
+  const ticketPromedio = resumen?.ticket_promedio ?? 0;
+  const totalHistorial = resumen?.total_ventas ?? 0;
 
-  const hoy = new Date();
-  const esMismoDia = (iso: string, ref: Date) => {
-    const d = new Date(iso);
-    return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth() && d.getDate() === ref.getDate();
-  };
-
-  const ventasHoy = vigentes.filter((v) => esMismoDia(v.fecha, hoy));
-  const totalHoy = ventasHoy.reduce((acc, v) => acc + v.total, 0);
-
-  
-  const dias7: { fecha: Date; label: string }[] = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(hoy);
-    d.setDate(hoy.getDate() - (6 - i));
-    return { fecha: d, label: DIAS[d.getDay()] };
-  });
-
-  const weekData = dias7.map(({ fecha, label }) => {
-    const total = vigentes.filter((v) => esMismoDia(v.fecha, fecha)).reduce((acc, v) => acc + v.total, 0);
-    return { day: label, total };
-  });
-
-  const totalSemana = weekData.reduce((acc, d) => acc + d.total, 0);
-  const ventasSemanaCount = vigentes.filter((v) => dias7.some(({ fecha }) => esMismoDia(v.fecha, fecha))).length;
-  const ticketPromedio = ventasSemanaCount > 0 ? totalSemana / ventasSemanaCount : 0;
-
-  const ultimasVentas = [...ventas].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime()).slice(0, 15);
+  const ultimasVentas = ventas; 
 
   const productoSeleccionado = productos.find((p) => p.id === +productoId);
 
@@ -232,19 +242,14 @@ export default function VentasPage() {
   };
 
   const handleLimpiar = async () => {
-    if (ventas.length === 0) {
+    if (totalHistorial === 0) {
       alert("No hay ventas para limpiar.");
       return;
     }
-    const escrito = prompt(
-      `Se eliminarán las ${ventas.length} ventas del historial y se restituirá el stock de las vigentes.\n` +
-        `Esta acción no se puede deshacer.\n\nPara confirmar, escribe "limpiar":`
-    );
-    if (escrito === null) return;
-    if (escrito.trim().toUpperCase() !== "LIMPIAR") {
-      alert("Texto incorrecto. No se eliminó nada.");
-      return;
-    }
+    if (!confirm(
+      `¿Estás seguro de eliminar las ${totalHistorial.toLocaleString("es-CL")} ventas del historial?\n` +
+        `Se restituirá el stock de las vigentes.\n\nEsta acción no se puede deshacer.`
+    )) return;
     try {
       const res = await fetch(`${API_BASE}/ventas/`, { method: "DELETE" });
       if (!res.ok) {
@@ -299,7 +304,7 @@ export default function VentasPage() {
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Ventas hoy", value: `$${totalHoy.toLocaleString("es-CL")}`, sub: `${ventasHoy.length} transacciones` },
+          { label: "Ventas hoy", value: `$${totalHoy.toLocaleString("es-CL")}`, sub: `${ventasHoyCount} transacciones` },
           { label: "Ventas semana", value: `$${totalSemana.toLocaleString("es-CL")}`, sub: `${ventasSemanaCount} transacciones` },
           { label: "Ticket promedio", value: `$${Math.round(ticketPromedio).toLocaleString("es-CL")}`, sub: "por transacción" },
         ].map((s) => (
@@ -326,7 +331,7 @@ export default function VentasPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-3)" vertical={false} />
                   <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--text-3)" }} axisLine={false} tickLine={false} />
                   <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}K`} tick={{ fontSize: 11, fill: "var(--text-3)" }} axisLine={false} tickLine={false} width={44} />
-                  <Tooltip formatter={(v) => [`$${Number(v).toLocaleString("es-CL")}`, "Ventas"]} contentStyle={{ borderRadius: 8, border: "1px solid #D3EBE4", fontSize: 12 }} />
+                  <Tooltip formatter={(v) => [`$${Number(v).toLocaleString("es-CL")}`, "Ventas"]} contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: 12 }} />
                   <Bar dataKey="total" fill="var(--accent)" radius={[4, 4, 0, 0]} barSize={28} />
                 </BarChart>
               </ResponsiveContainer>
@@ -336,7 +341,10 @@ export default function VentasPage() {
           {/* Table */}
           <div className="bg-(color:--surface) rounded-xl border border-(color:--border) shadow-sm overflow-hidden">
             <div className="px-5 py-3.5 border-b border-(color:--surface-3)">
-              <h2 className="text-sm font-600 text-(color:--text)" style={{ fontWeight: 600 }}>Últimas transacciones</h2>
+              <h2 className="text-sm font-600 text-(color:--text)" style={{ fontWeight: 600 }}>
+                Últimas transacciones
+                {totalHistorial > ULTIMAS && <span className="text-xs text-(color:--text-3)" style={{ fontWeight: 400 }}> · {ULTIMAS} de {totalHistorial.toLocaleString("es-CL")}</span>}
+              </h2>
             </div>
             <table className="w-full text-sm">
               <thead>

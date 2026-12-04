@@ -1,9 +1,10 @@
 import io
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 import pandas as pd
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -68,9 +69,12 @@ def listar_ventas(
     fecha_desde: Optional[datetime] = None,
     fecha_hasta: Optional[datetime] = None,
     solo_vigentes: bool = True,
+    limite: Optional[int] = Query(None, ge=1, le=5000, description="Máximo de ventas a devolver (las más recientes)"),
     db: Session = Depends(get_db),
 ):
-    """HU-08: Buscar y filtrar ventas por producto o rango de fechas."""
+    """HU-08: Buscar y filtrar ventas por producto o rango de fechas.
+
+    `limite` evita descargar todo el historial cuando solo se necesitan las últimas ventas."""
     query = db.query(Venta)
 
     if solo_vigentes:
@@ -82,7 +86,57 @@ def listar_ventas(
     if fecha_hasta:
         query = query.filter(Venta.fecha <= fecha_hasta)
 
-    return query.order_by(Venta.fecha.desc()).all()
+    query = query.order_by(Venta.fecha.desc(), Venta.id.desc())
+    if limite:
+        query = query.limit(limite)
+    return query.all()
+
+
+@router.get("/resumen")
+def resumen_ventas(
+    hoy: Optional[date] = Query(None, description="Fecha 'de hoy' del cliente (YYYY-MM-DD)"),
+    db: Session = Depends(get_db),
+):
+    """Totales ya calculados para la pantalla de Ventas (hoy, últimos 7 días, ticket promedio).
+
+    Se calcula en la base de datos para que el navegador no tenga que descargar el
+    historial completo (un archivo mensual o anual puede traer decenas de miles de ventas).
+    `hoy` lo manda el navegador para respetar la zona horaria del usuario.
+    """
+    hoy = hoy or date.today()
+    dias = [hoy - timedelta(days=6 - i) for i in range(7)]
+
+    
+    dia = func.date(Venta.fecha)
+    desde = datetime.combine(dias[0], datetime.min.time())
+    hasta = datetime.combine(hoy + timedelta(days=1), datetime.min.time())
+    filas = (
+        db.query(dia, func.coalesce(func.sum(Venta.total), 0), func.count(Venta.id))
+        .filter(Venta.anulada == False, Venta.fecha >= desde, Venta.fecha < hasta)  # noqa: E712
+        .group_by(dia)
+        .all()
+    )
+    por_dia = {}
+    for d, total, n in filas:
+        clave = d.isoformat() if hasattr(d, "isoformat") else str(d)[:10]
+        por_dia[clave] = (float(total), int(n))
+
+    semana = [
+        {"fecha": d.isoformat(), "total": por_dia.get(d.isoformat(), (0.0, 0))[0], "cantidad": por_dia.get(d.isoformat(), (0.0, 0))[1]}
+        for d in dias
+    ]
+    semana_total = sum(x["total"] for x in semana)
+    semana_cantidad = sum(x["cantidad"] for x in semana)
+    hoy_item = semana[-1]
+
+    return {
+        "total_ventas": db.query(func.count(Venta.id)).scalar() or 0,
+        "hoy": {"total": hoy_item["total"], "cantidad": hoy_item["cantidad"]},
+        "semana": semana,
+        "semana_total": semana_total,
+        "semana_cantidad": semana_cantidad,
+        "ticket_promedio": (semana_total / semana_cantidad) if semana_cantidad else 0,
+    }
 
 
 @router.get("/{venta_id}", response_model=VentaOut)
@@ -150,23 +204,31 @@ def limpiar_ventas(db: Session = Depends(get_db)):
     El stock de los productos queda como si esas ventas nunca hubieran ocurrido:
     se restituye la cantidad de cada venta vigente (las anuladas ya la habían restituido).
     """
-    ventas = db.query(Venta).all()
-    total = len(ventas)
+    
+    total = db.query(func.count(Venta.id)).scalar() or 0
+
+    por_producto = (
+        db.query(Venta.producto_id, func.sum(Venta.cantidad))
+        .filter(Venta.anulada == False)  # noqa: E712
+        .group_by(Venta.producto_id)
+        .all()
+    )
     restituidas = 0
+    for producto_id, cantidad in por_producto:
+        actualizados = (
+            db.query(Producto)
+            .filter(Producto.id == producto_id)
+            .update({Producto.stock_actual: Producto.stock_actual + int(cantidad)}, synchronize_session=False)
+        )
+        if actualizados:
+            restituidas += 1
 
-    for venta in ventas:
-        if not venta.anulada:
-            producto = db.query(Producto).filter(Producto.id == venta.producto_id).first()
-            if producto:
-                producto.stock_actual += venta.cantidad
-                restituidas += 1
-        db.delete(venta)
-
+    db.query(Venta).delete(synchronize_session=False)
     db.commit()
     return {
         "eliminadas": total,
         "stock_restituido_en": restituidas,
-        "mensaje": f"Se eliminaron {total} venta(s) y se restituyó el stock de {restituidas}.",
+        "mensaje": f"Se eliminaron {total} venta(s) y se restituyó el stock de {restituidas} producto(s).",
     }
 
 
@@ -281,6 +343,14 @@ def importar_ventas_excel(archivo: UploadFile = File(...), db: Session = Depends
         (f, pid) for f, pid in db.query(Venta.folio, Venta.producto_id).filter(Venta.folio.isnot(None)).all()
     }
 
+    por_codigo: dict[str, Producto] = {}
+    por_nombre: dict[str, Producto] = {}
+    for prod in db.query(Producto).all():
+        if prod.codigo_barra:
+            por_codigo.setdefault(str(prod.codigo_barra).strip(), prod)
+        if prod.nombre:
+            por_nombre.setdefault(prod.nombre.strip().lower(), prod)
+
     errores: list[str] = []
     ventas_importadas = 0
     ventas_duplicadas = 0
@@ -308,11 +378,9 @@ def importar_ventas_excel(archivo: UploadFile = File(...), db: Session = Depends
                 errores.append(f"Fila {num_fila}: cantidad inválida ({cantidad})")
                 continue
 
-            producto = None
-            if codigo:
-                producto = db.query(Producto).filter(Producto.codigo_barra == codigo).first()
+            producto = por_codigo.get(codigo) if codigo else None
             if not producto:
-                producto = db.query(Producto).filter(Producto.nombre.ilike(nombre)).first()
+                producto = por_nombre.get(nombre.lower())
 
             if not producto:
                 errores.append(f"Fila {num_fila}: producto '{nombre}' (código '{codigo}') no encontrado en el catálogo")

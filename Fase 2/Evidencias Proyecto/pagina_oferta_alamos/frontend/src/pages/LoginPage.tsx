@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PasswordInput from "../components/PasswordInput";
 
 const API_BASE = "/api";
 
@@ -101,21 +102,13 @@ export default function LoginPage({ onLogin, onForgotPassword }: Props) {
             <label className="block text-sm font-500 text-(color:--text-2) mb-1.5" style={{ fontWeight: 500 }}>
               Contraseña
             </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-(color:--text-3)">
-                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <rect x="5" y="11" width="14" height="10" rx="2" />
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                </svg>
-              </span>
-              <input
-                type="password"
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-                onKeyDown={handleKeyDown}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-(color:--border) bg-(color:--surface-2) text-(color:--text) text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-(color:--accent)/30 focus:border-(color:--accent) transition"
-              />
-            </div>
+            <PasswordInput
+              value={pass}
+              onChange={setPass}
+              onKeyDown={handleKeyDown}
+              conCandado
+              autoComplete="current-password"
+            />
           </div>
 
           {/* Login Button */}

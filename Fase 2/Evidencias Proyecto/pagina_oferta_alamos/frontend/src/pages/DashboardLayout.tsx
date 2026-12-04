@@ -20,65 +20,32 @@ const navItems: { id: NavItem; label: string; icon: React.ReactNode }[] = [
   {
     id: "dashboard",
     label: "Dashboard",
-    icon: (
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
-        <rect x="3" y="3" width="7" height="7" rx="1.5" />
-        <rect x="14" y="3" width="7" height="7" rx="1.5" />
-        <rect x="14" y="14" width="7" height="7" rx="1.5" />
-        <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      </svg>
-    ),
+    icon: <i className="bx bxs-dashboard text-[1.35rem]" aria-hidden="true" />,
   },
   {
     id: "productos",
     label: "Productos",
-    icon: (
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
-        <path d="M20 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z" />
-        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-        <line x1="12" y1="12" x2="12" y2="12.01" strokeWidth="2.5" />
-      </svg>
-    ),
+    icon: <i className="bx bxs-shopping-bag-alt text-[1.35rem]" aria-hidden="true" />,
   },
   {
     id: "ventas",
     label: "Ventas",
-    icon: (
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
-        <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    icon: <i className="bx bxs-cart text-[1.35rem]" aria-hidden="true" />,
   },
   {
     id: "proveedor",
     label: "Proveedor",
-    icon: (
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
+    icon: <i className="bx bxs-truck text-[1.35rem]" aria-hidden="true" />,
   },
   {
     id: "alertas",
     label: "Alertas",
-    icon: (
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-      </svg>
-    ),
+    icon: <i className="bx bxs-bell-ring text-[1.35rem]" aria-hidden="true" />,
   },
   {
     id: "clasificacion",
     label: "Clasificación",
-    icon: (
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
-        <path d="M4 6h16M4 12h16M4 18h7" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <i className="bx bxs-doughnut-chart text-[1.35rem]" aria-hidden="true" />,
   },
 ];
 
@@ -156,11 +123,10 @@ export default function DashboardLayout({ onLogout }: Props) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label={sidebarOpen ? "Ocultar menú" : "Mostrar menú"}
               className="w-8 h-8 rounded-lg flex items-center justify-center text-(color:--text-2) hover:text-(color:--text) hover:bg-(color:--text)/10 transition"
             >
-              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-              </svg>
+              <i className="bx bx-menu text-2xl" aria-hidden="true" />
             </button>
             <span className="text-(color:--text) font-600 text-sm" style={{ fontWeight: 600 }}>
               Oferta de los Alamos
@@ -179,10 +145,9 @@ export default function DashboardLayout({ onLogout }: Props) {
               onClick={onLogout}
               className="w-8 h-8 rounded-lg flex items-center justify-center text-(color:--text-2) hover:text-(color:--danger) hover:bg-(color:--text)/10 transition"
               title="Cerrar sesión"
+              aria-label="Cerrar sesión"
             >
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <i className="bx bx-power-off bx-burst-hover text-xl" aria-hidden="true" />
             </button>
           </div>
         </header>

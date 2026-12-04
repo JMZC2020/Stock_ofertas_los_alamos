@@ -1,10 +1,10 @@
 import { useState } from "react";
+import PasswordInput from "../components/PasswordInput";
 
 const API_BASE = "/api";
 
 interface Props {
   onBack: () => void;
-  /** Token que llega en el enlace del correo (?reset_token=...). Si existe, se salta directo al paso 2. */
   initialToken?: string | null;
 }
 
@@ -180,26 +180,14 @@ export default function ResetPasswordPage({ onBack, initialToken = null }: Props
                 <label className="block text-sm font-500 text-(color:--text-2) mb-1.5" style={{ fontWeight: 500 }}>
                   Nueva contraseña
                 </label>
-                <input
-                  type="password"
-                  placeholder="••••••••••••••"
-                  value={newPass}
-                  onChange={(e) => setNewPass(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-(color:--border) bg-(color:--surface-2) text-(color:--text) text-sm focus:outline-none focus:ring-2 focus:ring-(color:--accent)/30 focus:border-(color:--accent) transition"
-                />
+                <PasswordInput value={newPass} onChange={setNewPass} placeholder="••••••••••••••" autoComplete="new-password" />
               </div>
 
               <div className="mb-6">
                 <label className="block text-sm font-500 text-(color:--text-2) mb-1.5" style={{ fontWeight: 500 }}>
                   Confirmar contraseña
                 </label>
-                <input
-                  type="password"
-                  placeholder="••••••••••••••"
-                  value={confirmPass}
-                  onChange={(e) => setConfirmPass(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-(color:--border) bg-(color:--surface-2) text-(color:--text) text-sm focus:outline-none focus:ring-2 focus:ring-(color:--accent)/30 focus:border-(color:--accent) transition"
-                />
+                <PasswordInput value={confirmPass} onChange={setConfirmPass} placeholder="••••••••••••••" autoComplete="new-password" />
               </div>
 
               <button
