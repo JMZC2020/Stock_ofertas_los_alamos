@@ -10,10 +10,10 @@ hiddenimports += collect_submodules('pandas')
 
 
 a = Analysis(
-    ['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend/portable/launcher.py'],
-    pathex=['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend'],
+    ['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos 3.0/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend/portable/launcher.py'],
+    pathex=['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos 3.0/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend'],
     binaries=[],
-    datas=[('C:/Users/Matias/Desktop/Stock_ofertas_los_alamos/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/frontend/dist', 'web'), ('C:/Users/Matias/Desktop/Stock_ofertas_los_alamos/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend/portable/icono.ico', '.')],
+    datas=[('C:/Users/Matias/Desktop/Stock_ofertas_los_alamos 3.0/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/frontend/dist', 'web'), ('C:/Users/Matias/Desktop/Stock_ofertas_los_alamos 3.0/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend/portable/icono.ico', '.')],
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
@@ -40,7 +40,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend/portable/icono.ico'],
+    icon=['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos 3.0/Fase 2/Evidencias Proyecto/pagina_oferta_alamos/backend/portable/icono.ico'],
 )
 coll = COLLECT(
     exe,

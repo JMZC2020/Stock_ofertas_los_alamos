@@ -1,9 +1,9 @@
-('C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+('C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase 2\\Evidencias '
  'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\StockOferta.exe',
  False,
  False,
  True,
- ['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos/Fase 2/Evidencias '
+ ['C:/Users/Matias/Desktop/Stock_ofertas_los_alamos 3.0/Fase 2/Evidencias '
   'Proyecto/pagina_oferta_alamos/backend/portable/icono.ico'],
  None,
  False,
@@ -31,67 +31,81 @@
  None,
  None,
  None,
- 'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+ 'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase 2\\Evidencias '
  'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\StockOferta.pkg',
  [('pyi-contents-directory _internal', '', 'OPTION'),
   ('PYZ-00.pyz',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\PYZ-00.pyz',
    'PYZ'),
   ('struct',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\localpycs\\struct.pyc',
    'PYMODULE'),
   ('pyimod01_archive',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\localpycs\\pyimod01_archive.pyc',
    'PYMODULE'),
   ('pyimod02_importers',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\localpycs\\pyimod02_importers.pyc',
    'PYMODULE'),
   ('pyimod03_ctypes',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\localpycs\\pyimod03_ctypes.pyc',
    'PYMODULE'),
   ('pyimod04_pywin32',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\build_portable\\StockOferta\\localpycs\\pyimod04_pywin32.pyc',
    'PYMODULE'),
   ('pyiboot01_bootstrap',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\.venv-portable\\Lib\\site-packages\\PyInstaller\\loader\\pyiboot01_bootstrap.py',
    'PYSOURCE'),
   ('pyi_rth_inspect',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\.venv-portable\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_inspect.py',
    'PYSOURCE'),
   ('pyi_rth_pkgutil',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\.venv-portable\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_pkgutil.py',
    'PYSOURCE'),
   ('pyi_rth_multiprocessing',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\.venv-portable\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_multiprocessing.py',
    'PYSOURCE'),
   ('pyi_rth_cryptography_openssl',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\.venv-portable\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks\\pyi_rth_cryptography_openssl.py',
    'PYSOURCE'),
   ('pyi_rth__tkinter',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\.venv-portable\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth__tkinter.py',
    'PYSOURCE'),
   ('launcher',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\portable\\launcher.py',
    'PYSOURCE')],
  [],
  False,
  False,
- 1795660389,
+ 1796865547,
  [('runw.exe',
-   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos\\Fase 2\\Evidencias '
+   'C:\\Users\\Matias\\Desktop\\Stock_ofertas_los_alamos 3.0\\Fase '
+   '2\\Evidencias '
    'Proyecto\\pagina_oferta_alamos\\backend\\.venv-portable\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe',
    'EXECUTABLE')],
  'C:\\Program '

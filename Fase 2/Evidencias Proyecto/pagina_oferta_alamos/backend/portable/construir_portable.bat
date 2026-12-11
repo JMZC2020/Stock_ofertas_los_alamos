@@ -3,7 +3,7 @@ setlocal
 chcp 65001 >nul
 title Construir Stock Oferta de los Alamos (portable)
 
-rem Ubicacion: backend\portable\construir_portable.bat   (el proyecto debe tener backend\ y frontend\)
+rem 
 set "PORTABLE=%~dp0"
 cd /d "%PORTABLE%.."
 set "BACKEND=%CD%"
@@ -31,13 +31,31 @@ call npm run build || (echo Fallo la compilacion del frontend & pause & exit /b 
 echo.
 echo === 3/4  Preparando Python y empaquetando el programa ===
 cd /d "%BACKEND%"
-if not exist ".venv-portable\Scripts\python.exe" python -m venv .venv-portable
-call .venv-portable\Scripts\activate.bat
-python -m pip install --upgrade pip
-python -m pip install -r portable\requirements-portable.txt || (echo Fallo la instalacion de dependencias & pause & exit /b 1)
+set "VENV=%BACKEND%\.venv-portable"
+set "VPY=%VENV%\Scripts\python.exe"
+
+rem 
+if exist "%VPY%" (
+  "%VPY%" -c "import sys" >nul 2>&1
+  if errorlevel 1 (
+    echo El entorno .venv-portable esta danado. Se creara de nuevo...
+    rmdir /s /q "%VENV%"
+  )
+)
+if not exist "%VPY%" (
+  python -m venv "%VENV%" || (echo No se pudo crear el entorno virtual & pause & exit /b 1)
+)
+if not exist "%VPY%" (echo No se encontro %VPY% & pause & exit /b 1)
+
+echo Python que se usara para empaquetar:
+"%VPY%" -c "import sys; print(sys.executable)"
+
+"%VPY%" -m pip install --upgrade pip
+"%VPY%" -m pip install -r portable\requirements-portable.txt || (echo Fallo la instalacion de dependencias & pause & exit /b 1)
+"%VPY%" -m PyInstaller --version >nul 2>&1 || (echo PyInstaller no quedo instalado en el entorno & pause & exit /b 1)
 
 if exist "%SALIDA%" rmdir /s /q "%SALIDA%"
-pyinstaller --noconfirm --clean --onedir --noconsole --name StockOferta ^
+"%VPY%" -m PyInstaller --noconfirm --clean --onedir --noconsole --name StockOferta ^
   --icon "%BACKEND%\portable\icono.ico" --paths "%BACKEND%" ^
   --distpath "%SALIDA%" --workpath "%BACKEND%\build_portable" --specpath "%BACKEND%\build_portable" ^
   --add-data "%FRONTEND%\dist;web" --add-data "%BACKEND%\portable\icono.ico;." ^

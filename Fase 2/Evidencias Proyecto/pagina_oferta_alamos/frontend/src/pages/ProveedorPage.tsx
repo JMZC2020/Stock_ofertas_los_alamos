@@ -200,7 +200,7 @@ export default function ProveedorPage() {
               </div>
             </div>
             <div className="mt-3 pt-3 border-t border-(color:--surface-3) flex items-center justify-between">
-              <span className="text-xs text-(color:--text-3)">Historial de compras: próximamente</span>
+              <span className="text-xs text-(color:--text-3)"></span>
               <div className="flex items-center gap-1">
                 <button onClick={() => openEdit(p)} className="text-xs text-(color:--accent-text) hover:text-(color:--accent-text) font-500 transition" style={{ fontWeight: 500 }}>Editar</button>
                 <span className="text-(color:--border)">|</span>

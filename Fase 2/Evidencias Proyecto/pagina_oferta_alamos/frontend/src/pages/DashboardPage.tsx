@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import BotonInforme from "../components/BotonInforme";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   AreaChart, Area, PieChart, Pie, Cell,
@@ -128,14 +129,17 @@ export default function DashboardPage() {
             {actualizado && ` · actualizado ${actualizado.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}`}
           </p>
         </div>
-        <button
-          onClick={cargar}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-(color:--border) text-(color:--text-2) bg-(color:--surface) hover:bg-(color:--surface-2) disabled:opacity-50"
-        >
-          <i className={`bx bx-refresh text-base ${loading ? "bx-spin" : ""}`} aria-hidden="true"></i>
-          {loading ? "Actualizando…" : "Actualizar"}
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <BotonInforme />
+          <button
+            onClick={cargar}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-(color:--border) text-(color:--text-2) bg-(color:--surface) hover:bg-(color:--surface-2) disabled:opacity-50"
+          >
+            <i className={`bx bx-refresh text-base ${loading ? "bx-spin" : ""}`} aria-hidden="true"></i>
+            {loading ? "Actualizando…" : "Actualizar"}
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -258,7 +262,7 @@ export default function DashboardPage() {
           {/* Top 10 */}
           <div className="bg-(color:--surface) rounded-xl p-5 shadow-sm border border-(color:--border)">
             <div className="mb-4">
-              <h2 className="text-sm font-600 text-(color:--text)" style={{ fontWeight: 600 }}>Top 10 productos más vendidos</h2>
+              <h2 className="text-sm font-600 text-(color:--text)" style={{ fontWeight: 600 }}>Top 10 productos más vendidos (por unidades)</h2>
               <p className="text-xs text-(color:--text-3)">Unidades vendidas · últimos 30 días</p>
             </div>
             {data.top_productos.length === 0 ? (

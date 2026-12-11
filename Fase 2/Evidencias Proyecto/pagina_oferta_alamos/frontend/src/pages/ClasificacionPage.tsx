@@ -31,16 +31,16 @@ interface Clasificacion {
 }
 
 const ESTILO: Record<Clase, { barra: string; badge: string; titulo: string; descripcion: string }> = {
-  A: { barra: "var(--accent-dark)", badge: "bg-(color:--accent-dark) text-white", titulo: "Productos estrella", descripcion: "Los que más venden. Que nunca falten en el almacén." },
-  B: { barra: "var(--accent)", badge: "bg-(color:--accent) text-white", titulo: "Productos importantes", descripcion: "Venden bien. Mantén stock suficiente." },
-  C: { barra: "var(--accent-soft)", badge: "bg-(color:--border) text-(color:--accent-text)", titulo: "Productos de apoyo", descripcion: "Venden poco o nada. Revisa si conviene seguir comprándolos." },
+  A: { barra: "var(--accent-dark)", badge: "bg-(color:--accent-dark) text-white", titulo: "Más ingresos", descripcion: "Los que más dinero dejan en ventas." },
+  B: { barra: "var(--accent)", badge: "bg-(color:--accent) text-white", titulo: "Ingresos medios", descripcion: "Aportan un ingreso medio. Mantén stock suficiente." },
+  C: { barra: "var(--accent-soft)", badge: "bg-(color:--border) text-(color:--accent-text)", titulo: "Pocos ingresos", descripcion: "Aportan poco o nada de dinero. Revisa si conviene seguir comprándolos." },
 };
 
 
 const NIVELES = [
-  { id: "estandar", label: "Estándar (recomendado)", a: 80, b: 95, ayuda: "Lo habitual: los productos estrella son los que generan el 80 % de las ventas." },
-  { id: "estricto", label: "Estricto: menos productos estrella", a: 70, b: 90, ayuda: "Solo los que más aportan quedan como estrella (70 % de las ventas)." },
-  { id: "amplio", label: "Amplio: más productos estrella", a: 90, b: 98, ayuda: "Más productos entran como estrella (90 % de las ventas)." },
+  { id: "estandar", label: "Estándar (recomendado)", a: 80, b: 95, ayuda: "Lo habitual: los de «Más ingresos» generan el 80 % del dinero de las ventas." },
+  { id: "estricto", label: "Estricto: menos productos en «Más ingresos»", a: 70, b: 90, ayuda: "Solo los que más dinero aportan quedan en «Más ingresos» (70 % de las ventas)." },
+  { id: "amplio", label: "Amplio: más productos en «Más ingresos»", a: 90, b: 98, ayuda: "Más productos entran en «Más ingresos» (90 % de las ventas)." },
   { id: "personalizado", label: "Personalizado", a: 80, b: 95, ayuda: "Tú eliges los porcentajes." },
 ] as const;
 type NivelId = (typeof NIVELES)[number]["id"];
@@ -129,7 +129,7 @@ export default function ClasificacionPage() {
     const a = Number(umbralA);
     const b = Number(umbralB);
     if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b > 100 || a >= b) {
-      setErrorForm("El porcentaje de los productos estrella debe ser menor que el de los importantes, y ninguno puede pasar de 100 (ejemplo: 80 y 95).");
+      setErrorForm("El porcentaje de «Más ingresos» (A) debe ser menor que el de «Ingresos medios» (B), y ninguno puede pasar de 100 (ejemplo: 80 y 95).");
       return;
     }
     setErrorForm(null);
@@ -178,12 +178,12 @@ export default function ClasificacionPage() {
         {nivel === "personalizado" && (
           <div className="mt-4 pt-4 border-t border-(color:--surface-3) flex flex-wrap items-end gap-4">
             <div>
-              <label className="block text-xs text-(color:--text-2) mb-1.5" style={{ fontWeight: 500 }}>Los productos estrella (A) suman hasta el… % de las ventas</label>
+              <label className="block text-xs text-(color:--text-2) mb-1.5" style={{ fontWeight: 500 }}>Los de «Más ingresos» (A) suman hasta el… % de las ventas</label>
               <input type="number" min={1} max={99} value={umbralA} onChange={(e) => setUmbralA(e.target.value)}
                 className="w-28 px-3 py-2 rounded-lg border border-(color:--border) bg-(color:--surface-2) text-sm focus:outline-none focus:ring-2 focus:ring-(color:--accent)/30 focus:border-(color:--accent)" />
             </div>
             <div>
-              <label className="block text-xs text-(color:--text-2) mb-1.5" style={{ fontWeight: 500 }}>Con los importantes (B) llegan hasta el… %</label>
+              <label className="block text-xs text-(color:--text-2) mb-1.5" style={{ fontWeight: 500 }}>Con los de «Ingresos medios» (B) llegan hasta el… %</label>
               <input type="number" min={2} max={100} value={umbralB} onChange={(e) => setUmbralB(e.target.value)}
                 className="w-28 px-3 py-2 rounded-lg border border-(color:--border) bg-(color:--surface-2) text-sm focus:outline-none focus:ring-2 focus:ring-(color:--accent)/30 focus:border-(color:--accent)" />
             </div>
@@ -214,8 +214,9 @@ export default function ClasificacionPage() {
           {/* Resumen en una frase */}
           {!sinDatos && datos.resumen[0].productos > 0 && (
             <div className="bg-(color:--surface-3) rounded-xl px-5 py-4 text-sm text-(color:--text) leading-relaxed">
-              Tus <b>{datos.resumen[0].productos} productos estrella</b> ({datos.resumen[0].porcentaje_productos} % de tu catálogo) generan el{" "}
-              <b>{datos.resumen[0].porcentaje_ingresos} % de tus ventas</b>. Priorízalos al reponer stock.
+              Tus <b>{datos.resumen[0].productos} productos de «Más ingresos»</b> ({datos.resumen[0].porcentaje_productos} % de tu catálogo) generan el{" "}
+              <b>{datos.resumen[0].porcentaje_ingresos} % del dinero de tus ventas</b>. Priorízalos al reponer stock.
+              <span className="block text-xs text-(color:--text-3) mt-1.5">Esta clasificación ordena por dinero vendido ($), no por unidades. Por eso puede diferir del Top 10 del Dashboard, que cuenta unidades.</span>
             </div>
           )}
 
